@@ -1,0 +1,30 @@
+server:
+  port: 9096
+
+spring:
+  application:
+    name: employee
+
+  datasource:
+    url: jdbc:h2:mem:empdb
+
+  h2:
+    console:
+      enabled: true
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+
+  cloud:
+    config:
+      enabled: false
+    discovery:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
