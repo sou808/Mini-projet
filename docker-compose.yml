@@ -1,9 +1,11 @@
 services:
+
   eurekaserver:
     build: ./eurekaserver
     container_name: eurekaserver
-    ports:
-      - "8761:8761"
+    # ❌ on retire le port, Eureka n’est accessible que dans le network
+    # ports:
+    #   - "8761:8761"
     healthcheck:
       test: "curl --fail --silent localhost:8761/actuator/health | grep UP || exit 1"
       interval: 10s
@@ -11,8 +13,9 @@ services:
   configserver:
     build: ./configserver
     container_name: configserver
-    ports:
-      - "9999:9999"
+    # ❌ pas de port exposé
+    # ports:
+    #   - "9999:9999"
     healthcheck:
       test: "curl --fail --silent localhost:9999/actuator/health | grep UP || exit 1"
       interval: 10s
@@ -20,8 +23,9 @@ services:
   departments-tech:
     build: ./department-microservice
     container_name: departments-tech
-    ports:
-      - "9095:9095"
+    # ❌ pas de port exposé
+    # ports:
+    #   - "9095:9095"
     environment:
       - DISCOVERY_SERVICE_URL=http://eurekaserver:8761/eureka
       - CONFIG_SERVICE_URL=http://configserver:9999
@@ -34,25 +38,12 @@ services:
       test: "curl --fail --silent localhost:9095/actuator/health | grep UP || exit 1"
       interval: 10s
 
-  gatewayserver:
-    build: ./gatewayserver
-    container_name: gatewayserver
-    ports:
-      - "8888:8888"   # ⚠️ Vérifie si ton Gateway écoute bien sur 8888 !
-    environment:
-      - DISCOVERY_SERVICE_URL=http://eurekaserver:8761/eureka
-    depends_on:
-      eurekaserver:
-        condition: service_healthy
-    healthcheck:
-      test: "curl --fail --silent localhost:8888/actuator/health | grep UP || exit 1"
-      interval: 10s
-
   employee:
     build: ./employee
     container_name: employee
-    ports:
-      - "9096:9096"
+    # ❌ pas de port exposé
+    # ports:
+    #   - "9096:9096"
     environment:
       - DISCOVERY_SERVICE_URL=http://eurekaserver:8761/eureka
       - CONFIG_SERVICE_URL=http://configserver:9999
@@ -64,6 +55,20 @@ services:
       departments-tech:
         condition: service_healthy
     healthcheck:
-      test: "curl --fail --silent localhost:9095/actuator/health | grep UP || exit 1"
+      test: "curl --fail --silent localhost:9096/actuator/health | grep UP || exit 1"
       interval: 10s
 
+  gatewayserver:
+    build: ./gatewayserver
+    container_name: gatewayserver
+    # ✅ SEUL service exposé
+    ports:
+      - "8888:8888"
+    environment:
+      - DISCOVERY_SERVICE_URL=http://eurekaserver:8761/eureka
+    depends_on:
+      eurekaserver:
+        condition: service_healthy
+    healthcheck:
+      test: "curl --fail --silent localhost:8888/actuator/health | grep UP || exit 1"
+      interval: 10s
