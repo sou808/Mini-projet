@@ -1,7 +1,8 @@
-package com.souha.department.dto;
+package com.souha.employee.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

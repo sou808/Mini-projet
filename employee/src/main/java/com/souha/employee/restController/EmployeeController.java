@@ -1,7 +1,11 @@
 package com.souha.employee.restController;
 
+import com.souha.employee.config.Configuration;
+import com.souha.employee.dto.APIResponseDto;
 import com.souha.employee.dto.EmployeeDto;
 import com.souha.employee.service.EmployeeService;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,9 +21,18 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
+    @Autowired
+    private Configuration configuration;
+
+    // ---- Endpoint pour récupérer un employé par ID ----
     @GetMapping("{id}")
-    public ResponseEntity<EmployeeDto> getEmployeeById(@PathVariable("id") Long id) {
-        EmployeeDto employeeDto = employeeService.getEmployeeById(id);
-        return new ResponseEntity<>(employeeDto, HttpStatus.OK);
+    public ResponseEntity<APIResponseDto> getEmployeeById(@PathVariable("id") Long id) {
+        return new ResponseEntity<>(employeeService.getEmployeeById(id), HttpStatus.OK);
+    }
+
+    // ---- Endpoint pour lire les infos de config ----
+    @GetMapping("/author")
+    public ResponseEntity<String> retrieveAuthorInfo() {
+        return ResponseEntity.ok(configuration.getName() + " " + configuration.getEmail());
     }
 }
